@@ -32,50 +32,48 @@ The sensor is very easy to wire; 5 volts to `VCC`, ground to `GND`, and feed eac
 
 <figure class="image" style="text-align:center">   <img src="/images/parts/0368_updated_drawio.svg" alt="Accelerometer Schematic">   <figcaption style="text-align:center"><em>For this example, the accelerometer is connected to pins A0, A1, and A2</em></figcaption></figure>
 
+This code assumes you've plugged the ADXL335's `XOUT` into `A0`, the `YOUT` into `A1`, and the `ZOUT` into `A2`. When you run this code, the return values will be formatted like:
+
+<pre>
+256 369 301
+257 369 310
+</pre>
+
+This sort of formatting can be read by the Arduino IDE's "Serial plotter" to automatically plot the incoming data on a simple graph.
+
 ```cpp
-/*
- * This program reads an accelerometer connected to ACCEL_X_PIN,
- * ACCEL_Y_PIN, and ACCEL_Z_PIN and sends the data back to the
- * computer via serial.
- *
- * Created 2021-02-19 by Perry Naseck
- */
 
-const int ACCEL_X_PIN = A0; // Analog input pin for X movement
-const int ACCEL_Y_PIN = A1; // Analog input pin for Y movement
-const int ACCEL_Z_PIN = A2; // Analog input pin for Z movement
+/* This sketch reads three analog pins and prints their
+   values to the serial monitor.
+*/
 
-// Variables to keep track of the current positions
-int accelXPos = 0;
-int accelYPos = 0;
-int accelZPos = 0;
+// set up pin assignments
+const int XPIN = A0;
+const int YPIN = A1;
+const int ZPIN = A2;
 
 void setup() {
-  // Setup serial port to send the accelerometer data back to the computer
+  pinMode(XPIN, INPUT);
+  pinMode(YPIN, INPUT);
+  pinMode(ZPIN, INPUT);
   Serial.begin(9600);
-
-  // Setup the accelerometer inputs
-  pinMode(ACCEL_X_PIN, INPUT);
-  pinMode(ACCEL_Y_PIN, INPUT);
-  pinMode(ACCEL_Z_PIN, INPUT);
 }
 
 void loop() {
-  // Get the current states
-  accelXPos = analogRead(ACCEL_X_PIN);
-  accelYPos = analogRead(ACCEL_Y_PIN);
-  accelZPos = digitalRead(ACCEL_Z_PIN);
+  // store the analog reads of each pin into its own variable
+  int xVal = analogRead(XPIN);
+  int yVal = analogRead(YPIN);
+  int zVal = analogRead(ZPIN);
 
-  // Send the data over serial
-  Serial.print("X: ");
-  Serial.print(accelXPos);
-  Serial.print(" Y: ");
-  Serial.print(accelYPos);
-  Serial.print(" Z: ");
-  Serial.println(accelZPos);
+  // print the values in format "123 456 789" for easy plotter graphing
+  Serial.print(xVal);
+  Serial.print(" ");    // spaces between values to separate them
+  Serial.print(yVal);
+  Serial.print(" ");
+  Serial.println(zVal); // line break only needed after the final value
 
-  // Delay to not send messages too fast
-  delay(100);
+  // slow down the loop a bit
+  delay(50); 
 }
 ```
 
